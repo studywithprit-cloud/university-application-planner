@@ -1,4 +1,4 @@
-import { GraduationCap, Globe } from 'lucide-react';
+import { Globe } from 'lucide-react';
 
 export default function UniversityList() {
   const universities = [

@@ -9,7 +9,6 @@ import {
   CheckSquare,
   Calendar,
   TrendingUp,
-  Book
 } from 'lucide-react';
 import UniversityList from '../components/UniversityList';
 import ScholarshipList from '../components/ScholarshipList';

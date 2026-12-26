@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { FileText, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 
 export default function DocumentVault() {
-  const [documents, setDocuments] = useState<any[]>([]);
+  const [documents] = useState<any[]>([]);
 
   const documentChecklist = [
     'Valid Passport',

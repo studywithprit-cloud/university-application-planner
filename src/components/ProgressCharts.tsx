@@ -1,26 +1,37 @@
 import { Plus } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function ProgressCharts() {
   const { user } = useAuth();
-  const [scores, setScores] = useState<any[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
   const [newScore, setNewScore] = useState({ type: 'sat', score: '', date: '' });
 
   const addScore = async () => {
-    if (!newScore.score || !newScore.date || !user) return;
-    
-    const updatedScores = [...scores, { date: newScore.date, score: parseFloat(newScore.score) }];
-    
-    await supabase.from('progress_data').upsert({
-      user_id: user.id,
-      data_type: newScore.type,
-      scores: updatedScores,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'user_id,data_type' });
-    
-    setNewScore({ type: 'sat', score: '', date: '' });
+    if (saving || !newScore.score || !newScore.date || !user) return;
+    setSaving(true);
+    setMessage('');
+    try {
+      const { data, error } = await supabase.from('progress_data')
+        .select('scores, updated_at').eq('user_id', user.id)
+        .eq('data_type', newScore.type).maybeSingle();
+      if (error || (data && !Array.isArray(data.scores))) throw new Error();
+      const scores = [...(data?.scores ?? []), { date: newScore.date, score: Number(newScore.score) }];
+      const change = { scores, updated_at: new Date().toISOString() };
+      const result = data
+        ? await supabase.from('progress_data').update(change).eq('user_id', user.id)
+            .eq('data_type', newScore.type).eq('updated_at', data.updated_at).select().single()
+        : await supabase.from('progress_data').insert({ ...change, user_id: user.id, data_type: newScore.type });
+      if (result.error) throw result.error;
+      setMessage('Score saved.');
+      setNewScore(current => current === newScore ? { ...current, score: '', date: '' } : current);
+    } catch {
+      setMessage('Could not confirm save. Check existing scores before retrying.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -57,6 +68,7 @@ export default function ProgressCharts() {
             style={{ background: '#0b1020', border: '1px solid rgba(93, 242, 196, 0.3)', color: 'white' }}
           />
           <button
+            disabled={saving}
             onClick={addScore}
             className="flex items-center gap-2 px-4 py-2 rounded-lg hover:opacity-80 transition-all"
             style={{ background: '#5df2c4', color: '#0b1020', fontWeight: '600' }}
@@ -64,6 +76,7 @@ export default function ProgressCharts() {
             <Plus className="w-4 h-4" />
             Add
           </button>
+          <p role="status">{message}</p>
         </div>
       </div>
 

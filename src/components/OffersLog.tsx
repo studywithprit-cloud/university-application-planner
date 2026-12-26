@@ -16,26 +16,39 @@ export default function OffersLog() {
   const [offers, setOffers] = useState<Offer[]>([]);
   const [newOffer, setNewOffer] = useState({ university: '', program: '', status: 'pending', scholarship_amount: '' });
 
+  const [error, setError] = useState('');
+  const [version, refresh] = useState(0);
   useEffect(() => {
+    let active = true;
+    setOffers([]);
     if (user) {
-      const { data } = supabase.from('offers_log').select('*').eq('user_id', user.id);
-      data?.then(d => setOffers(d || []));
+      supabase.from('offers_log').select('*').eq('user_id', user.id)
+        .then(({ data, error }) => {
+          if (!active) return;
+          setError(error ? 'Could not load offers.' : '');
+          setOffers(data || []);
+        });
     }
-  }, [user]);
+    return () => { active = false; };
+  }, [user, version]);
 
   const addOffer = async () => {
     if (!newOffer.university || !user) return;
-    await supabase.from('offers_log').insert({ user_id: user.id, ...newOffer });
+    const { error } = await supabase.from('offers_log').insert({ user_id: user.id, ...newOffer });
+    if (error) return setError('Could not save this offer.');
+    refresh(v => v + 1);
     setNewOffer({ university: '', program: '', status: 'pending', scholarship_amount: '' });
   };
 
   const deleteOffer = async (id: string) => {
-    await supabase.from('offers_log').delete().eq('id', id);
-    setOffers(offers.filter(o => o.id !== id));
+    const { error } = await supabase.from('offers_log').delete().eq('id', id);
+    if (error) return setError('Could not delete this offer.');
+    refresh(v => v + 1);
   };
 
   return (
     <div>
+      {error && <p role="alert">{error}</p>}
       <h2 className="text-2xl font-bold mb-6" style={{ color: '#5df2c4' }}>
         Offers & Decisions
       </h2>
