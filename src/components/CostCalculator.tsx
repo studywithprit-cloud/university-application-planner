@@ -20,6 +20,9 @@ export default function CostCalculator() {
 
   return (
     <div>
+      <button type="button" onClick={() => {
+        setTuition(''); setLivingExpenses(''); setScholarship(''); setInrRate('');
+      }}>Clear estimate</button>
       <h2 className="text-2xl font-bold mb-6" style={{ color: '#5df2c4' }}>
         Cost Calculator & Currency Converter
       </h2>

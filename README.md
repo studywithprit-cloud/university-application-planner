@@ -38,3 +38,7 @@ The database schema and access policies need to be provisioned separately. Revie
 Run npm ci and npm run dev without Supabase variables to use the calculator without signing in. Enter annual tuition, living expenses and scholarship in USD and an illustrative exchange rate. For 10000 tuition, 2000 living costs, 3000 scholarship and 80 INR per USD the annual result is 9000 USD or 720000 INR. Four-year estimates assume unchanged costs and rates.
 
 The preview keeps inputs in memory. For connected use, verify account isolation and database access policies before entering personal details.
+
+## Clear tuition and currency inputs together
+
+Clear estimate empties the tuition, living costs, aid and conversion rate fields without changing your saved offers.
