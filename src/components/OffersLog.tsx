@@ -41,7 +41,9 @@ export default function OffersLog() {
   };
 
   const deleteOffer = async (id: string) => {
-    const { error } = await supabase.from('offers_log').delete().eq('id', id);
+    if (!user) return;
+    const { error } = await supabase.from('offers_log').delete()
+      .eq('id', id).eq('user_id', user.id).select('id').single();
     if (error) return setError('Could not delete this offer.');
     refresh(v => v + 1);
   };
