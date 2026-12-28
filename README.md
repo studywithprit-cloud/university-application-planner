@@ -42,3 +42,7 @@ The preview keeps inputs in memory. For connected use, verify account isolation 
 ## Clear tuition and currency inputs together
 
 Clear estimate empties the tuition, living costs, aid and conversion rate fields without changing your saved offers.
+
+## Account isolation
+
+For a dedicated test database, review and apply [owner-access.sql](owner-access.sql) after provisioning the seven tables with UUID user_id columns. It restricts all ordinary clients to their own rows even alongside broader policies. It does not create tables or grant privileges. Back up existing policies first. Never use privileged credentials in this app.
